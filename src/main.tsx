@@ -1,0 +1,21 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+
+// 字体：MiSans（中文）+ 系统栈兜底
+import "misans/lib/Normal/MiSans-Regular.min.css";
+import "misans/lib/Normal/MiSans-Medium.min.css";
+
+// 设计令牌是唯一事实来源
+import "../../../packages/tokens/tokens.css";
+import "./app.css";
+import { initPrefs } from "../../../packages/i18n/prefs";
+import App from "./App";
+
+// 在首帧前应用主题与语言，并从外壳拉取 Hub / Store 共享的偏好
+initPrefs();
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
