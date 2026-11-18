@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { APPS, type AppEntry, type AppStatus } from "./lib/registry";
 import { ago, clearRecent, pushRecent, readRecent, type RecentItem } from "./lib/recent";
 import HistoryView from "./HistoryView";
+import BusView from "./BusView";
 import UsageView from "./UsageView";
 import { PreferenceControls, PreferencePanel, useI18n } from "./lib/i18n";
 
@@ -135,7 +136,7 @@ export default function App() {
   const [autostartBusy, setAutostartBusy] = useState(false);
   const [closeToTray, setCloseToTray] = useState(true);
   const [startMinimized, setStartMinimized] = useState(false);
-  const [view, setView] = useState<"apps" | "history" | "usage">("apps");
+  const [view, setView] = useState<"apps" | "history" | "usage" | "bus">("apps");
 
   const inputRef = useRef<HTMLInputElement>(null);
   const tileRefs = useRef(new Map<string, HTMLDivElement>());
@@ -383,6 +384,7 @@ export default function App() {
             ["apps", t("应用")],
             ["history", t("历史")],
             ["usage", t("使用时间")],
+            ["bus", t("协作")],
           ] as const).map(([id, label]) => (
             <button
               key={id}
@@ -440,6 +442,8 @@ export default function App() {
       <div className={`main${view !== "apps" ? " wide" : ""}`}>
         {view === "history" ? (
           <HistoryView onToast={showToast} />
+        ) : view === "bus" ? (
+          <BusView />
         ) : view === "usage" ? (
           <UsageView onToast={showToast} />
         ) : (

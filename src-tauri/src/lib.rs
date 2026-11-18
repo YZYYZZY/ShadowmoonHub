@@ -516,6 +516,31 @@ fn save_settings(settings: &Settings) {
     }
 }
 
+/// 协作总线桥：宿主在就自己当宿主，不在就连过去当客户端。
+/// 总线不可用时所有调用都返回空/None，应用照常单机运行。
+struct BusBridge {
+    is_host: bool,
+    port: Option<u16>,
+    client: shadowmoon_bus::Client,
+    /// 只有宿主进程持有；留着是为了让宿主生命周期与进程一致
+    _host: Option<shadowmoon_bus::Host>,
+}
+
+#[tauri::command]
+fn bus_snapshot(state: State<'_, BusBridge>) -> serde_json::Value {
+    serde_json::json!({
+        "isHost": state.is_host,
+        "port": state.port,
+        "peers": state.client.peers(),
+        "events": shadowmoon_bus::recent_from_log(30),
+    })
+}
+
+#[tauri::command]
+fn bus_publish(state: State<'_, BusBridge>, topic: String, data: serde_json::Value) -> Option<u64> {
+    state.client.publish(&topic, data)
+}
+
 struct SettingsState {
     close_to_tray: AtomicBool,
     start_minimized: AtomicBool,
@@ -749,6 +774,25 @@ pub fn run() {
             let store = Arc::new(Mutex::new(load_usage()));
             app.manage(UsageState(store.clone()));
             std::thread::spawn(move || track_loop(store));
+            // 协作总线：先抢宿主，抢不到就当客户端；都不行也不影响启动
+            let client = shadowmoon_bus::Client::new("hub", "Hub", &["launcher", "usage", "bus"]);
+            let host = shadowmoon_bus::Host::start("hub", "Hub").ok();
+            let is_host = host.is_some();
+            let port = host
+                .as_ref()
+                .map(|h| h.port())
+                .or_else(shadowmoon_bus::host_port);
+            app.manage(BusBridge { is_host, port, client: client.clone(), _host: host });
+            std::thread::spawn(move || {
+                let _ = client.hello();
+                let _ = client.publish("hub.ready", serde_json::json!({ "v": 1 }));
+                loop {
+                    std::thread::sleep(std::time::Duration::from_secs(10));
+                    if !client.hello() {
+                        break;
+                    }
+                }
+            });
             let locale = load_prefs().map(|p| p.locale).unwrap_or_else(|| "zh".into());
             let tray = build_tray(app.handle(), &locale)?;
             app.manage(TrayState(Mutex::new(TrayStateInner {
@@ -787,7 +831,9 @@ pub fn run() {
             set_start_minimized,
             app_ready,
             prefs_get,
-            prefs_set
+            prefs_set,
+            bus_snapshot,
+            bus_publish
         ])
         .run(tauri::generate_context!())
         .expect("error while running Shadowmoon Hub");

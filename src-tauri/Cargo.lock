@@ -3150,12 +3150,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "shadowmoon-bus"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "shadowmoon-hub"
 version = "0.1.0"
 dependencies = [
  "chrono",
  "serde",
  "serde_json",
+ "shadowmoon-bus",
  "tauri",
  "tauri-build",
  "tauri-plugin-autostart",
