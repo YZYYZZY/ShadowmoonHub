@@ -541,6 +541,23 @@ fn bus_publish(state: State<'_, BusBridge>, topic: String, data: serde_json::Val
     state.client.publish(&topic, data)
 }
 
+/// 向某应用发命令并等待回执。返回 `(ok, data)`；超时/无宿主返回 None。
+#[tauri::command]
+fn bus_send(
+    state: State<'_, BusBridge>,
+    to: String,
+    cmd: String,
+    args: serde_json::Value,
+) -> Option<serde_json::Value> {
+    let client = state.client.clone();
+    let Some((request_id, _)) = client.send(&to, &cmd, args) else {
+        return None;
+    };
+    client
+        .await_reply(request_id, 5000)
+        .map(|(ok, data)| serde_json::json!({ "ok": ok, "data": data }))
+}
+
 struct SettingsState {
     close_to_tray: AtomicBool,
     start_minimized: AtomicBool,
@@ -786,8 +803,36 @@ pub fn run() {
             std::thread::spawn(move || {
                 let _ = client.hello();
                 let _ = client.publish("hub.ready", serde_json::json!({ "v": 1 }));
+                let mut since = 0u64;
                 loop {
-                    std::thread::sleep(std::time::Duration::from_secs(10));
+                    // 命令监听：长轮询拿新事件，识别发给 hub 的命令并应答
+                    let (events, next) = client.poll_with(since, 10_000);
+                    since = next.max(since);
+                    for ev in events {
+                        if ev.topic == "cmd.hub" {
+                            if let (Some(cmd), Some(reply_to), Some(request)) = (
+                                ev.data.get("cmd").and_then(|v| v.as_str()),
+                                ev.data.get("replyTo").and_then(|v| v.as_str()),
+                                ev.data.get("requestId").and_then(|v| v.as_u64()),
+                            ) {
+                                match cmd {
+                                    "ping" => {
+                                        let _ = client.reply(
+                                            reply_to,
+                                            request,
+                                            true,
+                                            serde_json::json!({ "pong": true, "v": 1 }),
+                                        );
+                                    }
+                                    _ => {
+                                        let _ = client.reply(reply_to, request, false,
+                                            serde_json::json!({ "error": "unknown command" }));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // 心跳保活
                     if !client.hello() {
                         break;
                     }
@@ -833,7 +878,8 @@ pub fn run() {
             prefs_get,
             prefs_set,
             bus_snapshot,
-            bus_publish
+            bus_publish,
+            bus_send
         ])
         .run(tauri::generate_context!())
         .expect("error while running Shadowmoon Hub");
