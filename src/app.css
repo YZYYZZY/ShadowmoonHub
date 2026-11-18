@@ -901,6 +901,7 @@ body {
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px 14px;
+  position: relative;
 }
 
 .bus-head {
@@ -1019,4 +1020,39 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.bus-filter {
+  width: 120px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 10px;
+  color: var(--sm-fg);
+  background: var(--sm-hover-1);
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-r-control);
+  outline: none;
+}
+
+.bus-filter:focus { border-color: var(--sm-gold); }
+
+.bus-filter::placeholder { color: var(--sm-fg-3); }
+
+.bus-peer .btn {
+  margin-left: auto;
+  flex: none;
+}
+
+.bus-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-size: 10px;
+  color: var(--sm-fg);
+  background: var(--sm-hover-2);
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-r-control);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
 }

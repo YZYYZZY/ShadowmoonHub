@@ -42,6 +42,9 @@ export default function BusView() {
   const { t, td } = useI18n();
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("");
+  const [pinging, setPinging] = useState<string | null>(null);
+  const [pingResult, setPingResult] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -72,6 +75,32 @@ export default function BusView() {
   };
 
   const online = (p: Peer) => Date.now() - p.seen < 20_000;
+
+  const ping = async (id: string) => {
+    setPinging(id);
+    setPingResult("");
+    try {
+      const r = await invoke<{ ok: boolean; data: unknown } | null>("bus_send", {
+        to: id,
+        cmd: "ping",
+        args: {},
+      });
+      setPingResult(
+        r && r.ok ? t("已响应") : t("无响应")
+      );
+    } catch {
+      setPingResult(t("无响应"));
+    }
+    setPinging(null);
+  };
+
+  const events = (snap?.events ?? []).filter(
+    (e) =>
+      !filter ||
+      e.topic.includes(filter) ||
+      e.from.includes(filter) ||
+      JSON.stringify(e.data).includes(filter)
+  );
 
   return (
     <div className="bus-view">
@@ -114,6 +143,15 @@ export default function BusView() {
                     <i key={c} className="cap">{CAP_ZH[c] ? t(CAP_ZH[c]) : c}</i>
                   ))}
                 </span>
+                {p.id !== "hub" && online(p) && (
+                  <button
+                    className="btn sm"
+                    disabled={pinging === p.id}
+                    onClick={() => void ping(p.id)}
+                  >
+                    {pinging === p.id ? "…" : t("探测")}
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -122,13 +160,20 @@ export default function BusView() {
         <section className="bus-panel">
           <div className="bus-panel-head">
             <span className="label">{t("最近事件")}</span>
-            <span className="mono n">{snap?.events.length ?? 0}</span>
+            <span className="mono n">{events.length}</span>
+            <span className="spacer" />
+            <input
+              className="bus-filter"
+              placeholder={t("过滤")}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
           </div>
           <div className="bus-list">
-            {(snap?.events ?? []).length === 0 && (
+            {events.length === 0 && (
               <div className="bus-empty">{t("暂无事件")}</div>
             )}
-            {[...(snap?.events ?? [])].reverse().map((e) => (
+            {[...events].reverse().map((e) => (
               <div key={`${e.id}-${e.ts}`} className="bus-event">
                 <span className="ev-time mono">{clock(e.ts)}</span>
                 <span className="ev-from mono">{e.from}</span>
@@ -142,6 +187,10 @@ export default function BusView() {
           </div>
         </section>
       </div>
+
+      {pingResult && (
+        <div className="bus-toast mono">{pingResult}</div>
+      )}
     </div>
   );
 }
