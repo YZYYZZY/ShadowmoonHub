@@ -4,6 +4,7 @@ import { ago, clearRecent, pushRecent, readRecent, type RecentItem } from "./lib
 import HistoryView from "./HistoryView";
 import BusView from "./BusView";
 import UsageView from "./UsageView";
+import TodayCard from "./TodayCard";
 import { PreferenceControls, PreferencePanel, useI18n } from "./lib/i18n";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -529,6 +530,8 @@ export default function App() {
         </div>
 
         <aside className="side">
+          <TodayCard />
+          <div className="side-body">
           {selected ? (
             <>
               <div className="bigico"><Icon id={selected.id} size={16} /></div>
@@ -549,6 +552,7 @@ export default function App() {
           ) : (
             <div className="empty">{t("选择左侧应用查看详情")}</div>
           )}
+          </div>
         </aside>
           </>
         )}

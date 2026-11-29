@@ -24,6 +24,8 @@ const HUB_EN: Dict = {
 
   // 应用区
   "最近": "Recent",
+  "天气不可用": "Weather unavailable",
+  "离线": "Offline",
   "清除": "Clear",
   "还没有使用记录 · 启动过的应用会出现在这里": "No recent activity · apps you launch show up here",
   "全部应用 · {n}": "All apps · {n}",
