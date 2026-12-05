@@ -10,6 +10,8 @@ import "../../../packages/tokens/tokens.css";
 import "./app.css";
 import { initPrefs } from "../../../packages/i18n/prefs";
 import App from "./App";
+import { mountCovenant } from "../../../packages/covenant/Covenant";
+import "../../../packages/covenant/covenant.css";
 
 // 在首帧前应用主题与语言，并从外壳拉取 Hub / Store 共享的偏好
 initPrefs();
@@ -19,3 +21,7 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>
 );
+
+
+// 年度整活契约：用满 3 次才问，浏览器预览下自动跳过
+void mountCovenant();

@@ -5,8 +5,6 @@ import HistoryView from "./HistoryView";
 import BusView from "./BusView";
 import UsageView from "./UsageView";
 import TodayCard from "./TodayCard";
-import { CovenantGate } from "../../../packages/covenant/Covenant";
-import "../../../packages/covenant/covenant.css";
 import { PreferenceControls, PreferencePanel, useI18n } from "./lib/i18n";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -127,7 +125,7 @@ function statusClass(s: AppStatus) {
 
 /* ---------------- 主组件 ---------------- */
 export default function App() {
-  const { t, td, locale } = useI18n();
+  const { t, td } = useI18n();
   const [query, setQuery] = useState("");
   const [searchFocus, setSearchFocus] = useState(false);
   const [selectedId, setSelectedId] = useState<string>(APPS[0]?.id ?? "");
@@ -559,8 +557,6 @@ export default function App() {
           </>
         )}
       </div>
-
-      <CovenantGate locale={locale === "en" ? "en" : "zh"} />
 
       <footer className="statusbar">
         <span className="sq gold" />
