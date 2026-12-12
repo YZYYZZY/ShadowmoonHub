@@ -13,6 +13,7 @@ import App from "./App";
 import { mountCovenant } from "../../../packages/covenant/Covenant";
 import "../../../packages/covenant/covenant.css";
 
+import "../../../packages/i18n/prefs.css";
 // 在首帧前应用主题与语言，并从外壳拉取 Hub / Store 共享的偏好
 initPrefs();
 
