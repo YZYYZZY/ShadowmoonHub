@@ -25,6 +25,7 @@ body {
 /* 窗口：桌面壳无系统边框，自己画一圈 1px */
 .app {
   height: 100vh;
+  overflow: hidden;
   display: grid;
   grid-template-rows: 40px minmax(0, 1fr) 30px;
   border: 1px solid var(--sm-window-border);
@@ -71,7 +72,10 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 280px;
+  /* 不要写死 280：窗口一窄它不让位，导航按钮就被压成竖排单字 */
+  flex: 1 1 200px;
+  min-width: 120px;
+  max-width: 280px;
   height: 26px;
   padding: 0 9px;
   margin-left: 8px;
@@ -110,7 +114,7 @@ body {
   white-space: nowrap;
 }
 
-.spacer { flex: 1; }
+.spacer { flex: 1; min-width: 18px; }
 
 .icon-btn {
   height: 26px;
@@ -314,6 +318,7 @@ body {
 /* ============ 视图切换 ============ */
 .views {
   display: flex;
+  flex: none;
   gap: 2px;
   margin-left: 8px;
   padding-left: 8px;
@@ -321,6 +326,8 @@ body {
 }
 
 .view-btn {
+  flex: none;
+  white-space: nowrap;
   height: 24px;
   padding: 0 10px;
   border: 0;
@@ -1147,3 +1154,14 @@ body {
   border-radius: var(--sm-r-control);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
 }
+
+/* 窄窗口：先牺牲装饰，保住导航和拖动区 */
+@media (max-width: 780px) {
+  .search .kbd { display: none; }
+  .icon-btn:first-of-type { display: none; }   /* Store 文字按钮 */
+}
+
+/* 顶栏绝不允许撑宽窗口：宁可裁掉装饰，也不要出现横向滚动条 */
+.topbar, header { overflow: hidden; }
+.main { overflow: hidden; }
+.content { overflow-x: hidden; }

@@ -440,7 +440,7 @@ export default function App() {
         </div>
       </header>
 
-      <div className={`main${view !== "apps" ? " wide" : ""}`}>
+      <div key={view} className={`main${view !== "apps" ? " wide" : ""}`}>
         {view === "history" ? (
           <HistoryView onToast={showToast} />
         ) : view === "bus" ? (
